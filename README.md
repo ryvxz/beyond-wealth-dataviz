@@ -7,7 +7,7 @@
 
 This repository is the Part E (Code and Data Repository) package: scripts and workbooks used for data processing and visualization, prepared datasets, and setup instructions.
 
-> **Status (updated 3 December 2026, Asia/Singapore):** the prepared master dataset is now in `data/processed/`, together with the UHC wide extract and country metadata needed by the Prep flow. The Tableau workbook can be opened after you reconnect that CSV. The FY2025 income-group **lookup CSV** named in the flow is still missing (a World Bank `OGHIST` workbook was added instead), so the full Prep flow cannot be re-run as saved. See [What's missing](#whats-missing).
+> **Status (updated 3 December 2026, Asia/Singapore):** the prepared master dataset is in `data/processed/`, together with the UHC wide extract, country metadata, and FY2025 income-group lookup (`data/lookup/Beyond_Wealth_FY2025_Income_Group_Lookup.csv`). The Tableau workbook can be opened after you reconnect the master CSV. The Prep flow can be re-run once its input paths (hard-coded to `C:\JustinFiles\Beyond_Wealth_Project1\`) are repointed to the repo folders. Output 2 in the flow is still named `Beyond_Wealth_Final_Master_2000_2004.csv` (2004); the file in this repo is `Beyond_Wealth_Final_Master_2000_2024.csv`.
 
 ## Project overview
 
@@ -90,7 +90,7 @@ From `data/raw/Beyond_Wealth_UHC_Wide_2000_2023_For_Tableau_Prep.csv` (266 entit
 | --- | --- |
 | UHC service coverage index | `SH_UHC_SCI` |
 
-`Income Group FY2025` is a **fixed FY2025 classification** applied across years, not a historical label for each year. The Prep flow joins it from `Beyond_Wealth_FY2025_Income_Group_Lookup.csv`, which is **not** in this repository. `data/lookup/OGHIST_2026_10_08.xlsx` is a World Bank official historical income-classification workbook (filename dated 8 October 2026) that may have been used to build that lookup. Region comes from `data/lookup/Metadata_Country_API_SH_UHC_SCI_DS2_en_csv_v2_76311.csv`.
+`Income Group FY2025` is a **fixed FY2025 classification** applied across years, not a historical label for each year. The Prep flow joins it from `data/lookup/Beyond_Wealth_FY2025_Income_Group_Lookup.csv` (`Country Code`, `Income Group FY2025`; 216 economies). `VEN` is in that file with a blank income group, which matches the blank values on Venezuela's rows in the master file. `data/lookup/OGHIST_2026_10_08.xlsx` is a World Bank official historical income-classification workbook (filename dated 8 October 2026). It is not the Prep input. Region comes from `data/lookup/Metadata_Country_API_SH_UHC_SCI_DS2_en_csv_v2_76311.csv`.
 
 **Comparability notes:** GDP per capita and health expenditure are expressed in different price/currency bases and should not be divided to infer a healthcare spending share or an efficiency ratio.
 
@@ -106,6 +106,7 @@ From `data/raw/Beyond_Wealth_UHC_Wide_2000_2023_For_Tableau_Prep.csv` (266 entit
 │   │   ├── Beyond-Wealth-Data.csv
 │   │   └── Beyond_Wealth_UHC_Wide_2000_2023_For_Tableau_Prep.csv
 │   ├── lookup/
+│   │   ├── Beyond_Wealth_FY2025_Income_Group_Lookup.csv
 │   │   ├── Metadata_Country_API_SH_UHC_SCI_DS2_en_csv_v2_76311.csv
 │   │   ├── OGHIST_2026_10_08.xlsx
 │   │   └── README.md
@@ -142,7 +143,7 @@ Inputs currently hard-coded to `C:\JustinFiles\Beyond_Wealth_Project1\`:
 | `Beyond-Wealth-Data.csv` | Yes — `data/raw/` |
 | `Beyond_Wealth_UHC_Wide_2000_2023_For_Tableau_Prep.csv` | Yes — `data/raw/` |
 | `Metadata_Country_API_SH_UHC_SCI_DS2_en_csv_v2_76311.csv` | Yes — `data/lookup/` |
-| `Beyond_Wealth_FY2025_Income_Group_Lookup.csv` | **No** (see `data/lookup/OGHIST_2026_10_08.xlsx`) |
+| `Beyond_Wealth_FY2025_Income_Group_Lookup.csv` | Yes — `data/lookup/` |
 
 Main steps, using the node names saved in the flow:
 
@@ -150,7 +151,7 @@ Main steps, using the node names saved in the flow:
 2. From C4: validation nodes **V1 - Country Row Count**, **V2 - Country Year Uniqueness**, **V3 - Total Row Count**, and **V4 - Completeness Check**, plus **01 - Beyond Wealth Clean** → `Beyond_Wealth_Clean_2000_2024.csv` (not in this repo)
 3. UHC wide input → **Pivot 2** → **Clean 1** → **J1 - Merge UHC by Country-Year** (with C4) → **C5 -Final UHC Dataset Clean** → output node **Output** → `Beyond_Wealth_Clean_UHC_2000_2024.csv` (not in this repo). C5 also continues to the region join.
 4. Country metadata → **C6 - Region Metadata Clean** → **J2 - Merge Region by Country** → **C7 - Final Region Dataset Clean**
-5. **Beyond_Wealth_FY2025_Income_Group_Lookup** (that CSV is not in this repo) → **C8 - FY2025 Income Group Cleam** (spelled that way in the flow) → **33 - Merge FY2025 Income Group** (with C7) → ** C9 - Final Dataset Clean** (the node name has a leading space) → **Output 2**
+5. **Beyond_Wealth_FY2025_Income_Group_Lookup** (`data/lookup/Beyond_Wealth_FY2025_Income_Group_Lookup.csv`) → **C8 - FY2025 Income Group Cleam** (spelled that way in the flow) → **33 - Merge FY2025 Income Group** (with C7) → ** C9 - Final Dataset Clean** (the node name has a leading space) → **Output 2**
 
 **Output 2 is stored as `Beyond_Wealth_Final_Master_2000_2004.csv` (2004).** The file in `data/processed/` and the workbook connection are `Beyond_Wealth_Final_Master_2000_2024.csv` (2024). There is no `...2000_2004.csv` in this repo. If you re-run the flow, point Output 2 at the `2024` name so it does not write a second file.
 
@@ -220,11 +221,11 @@ To share a workbook that opens without a separate CSV, package it as a `.twbx` o
 
 ### C. Re-run (or inspect) the Tableau Prep flow
 
-The saved flow cannot be run to completion until `Beyond_Wealth_FY2025_Income_Group_Lookup.csv` is added. That file is not needed to open the dashboards. It is required only to re-run this Prep flow. All four inputs are hard-coded to `C:\JustinFiles\Beyond_Wealth_Project1\` and must be reconnected on another machine.
+The Prep flow can be re-run once its input paths (hard-coded to `C:\JustinFiles\Beyond_Wealth_Project1\`) are repointed to the repo folders. All four inputs are in this repository.
 
 1. Open `tableau-prep/Beyond_Wealth_Final_UHC.tfl` in Tableau Prep Builder 2018.3.3 or later.
-2. Reconnect the three inputs that are already in this repo: `data/raw/Beyond-Wealth-Data.csv`, `data/raw/Beyond_Wealth_UHC_Wide_2000_2023_For_Tableau_Prep.csv`, and `data/lookup/Metadata_Country_API_SH_UHC_SCI_DS2_en_csv_v2_76311.csv`.
-3. Connect `Beyond_Wealth_FY2025_Income_Group_Lookup.csv` to the input node of that name (it feeds **C8 - FY2025 Income Group Cleam**). Do not substitute `data/lookup/OGHIST_2026_10_08.xlsx` unless you have rebuilt that lookup CSV from it.
+2. Reconnect the four inputs: `data/raw/Beyond-Wealth-Data.csv`, `data/raw/Beyond_Wealth_UHC_Wide_2000_2023_For_Tableau_Prep.csv`, `data/lookup/Metadata_Country_API_SH_UHC_SCI_DS2_en_csv_v2_76311.csv`, and `data/lookup/Beyond_Wealth_FY2025_Income_Group_Lookup.csv`.
+3. The income-group file feeds **C8 - FY2025 Income Group Cleam**. Do not substitute `data/lookup/OGHIST_2026_10_08.xlsx` for that CSV.
 4. Point **Output 2** at `data/processed/Beyond_Wealth_Final_Master_2000_2024.csv`. The flow currently writes `Beyond_Wealth_Final_Master_2000_2004.csv`.
 5. Run the flow. Nodes V1–V4 are checks and do not write the master file.
 
@@ -248,7 +249,7 @@ Open `sas-viya/Beyond-Wealth-on-Dec-2-2026-1-1.pdf`. The file is a four-page lan
 | `Beyond_Wealth_UHC_Wide_2000_2023_For_Tableau_Prep.csv` | **Present** in `data/raw/` |
 | `Metadata_Country_API_SH_UHC_SCI_DS2_en_csv_v2_76311.csv` | **Present** in `data/lookup/` |
 | `OGHIST_2026_10_08.xlsx` | **Present** in `data/lookup/` (not a direct Prep input) |
-| `Beyond_Wealth_FY2025_Income_Group_Lookup.csv` | **Still missing.** Not needed to open the dashboards. Required to re-run the saved Prep flow (input node **Beyond_Wealth_FY2025_Income_Group_Lookup**). |
+| `Beyond_Wealth_FY2025_Income_Group_Lookup.csv` | **Present** in `data/lookup/` |
 | `Beyond_Wealth_Clean_2000_2024.csv` | Intermediate Prep output, still missing |
 | `Beyond_Wealth_Clean_UHC_2000_2024.csv` | Intermediate Prep output, still missing |
 | `API_SH_UHC_SCI_DS2_en_csv_v2_76311.csv` | Original UHC WDI extract, if retained, still missing |
