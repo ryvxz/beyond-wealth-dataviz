@@ -1,0 +1,22 @@
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editors and local tooling
+.idea/
+.vscode/
+*.swp
+*~
+
+# Tableau / Prep local extracts and lock files
+*.tmp
+*.hyper
+*.twbr
+*.tfl.lock
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

@@ -1,0 +1,21 @@
+# Normalize text; keep Tableau workbook line endings as checked in (CRLF on Windows).
+* text=auto
+
+*.md   text eol=lf
+*.csv  text
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.json text
+*.txt  text
+*.twb  text
+
+*.tfl  binary
+*.tflx binary
+*.twbx binary
+*.pdf  binary
+*.png  binary
+*.jpg  binary
+*.svg  binary
+*.zip  binary
+*.xlsx binary
+*.xls  binary
