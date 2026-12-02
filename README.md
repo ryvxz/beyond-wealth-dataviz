@@ -276,16 +276,3 @@ University of Santo Tomas, College of Information and Computing Sciences.
 - [World Health Organization — UHC service coverage](https://www.who.int/data/gho/data/themes/topics/service-coverage)
 
 World Bank and WHO retain attribution for the original indicator series. See the research paper for the complete academic references and methods discussion.
-
-## TODOs for the team
-
-- [x] Add `Beyond_Wealth_Final_Master_2000_2024.csv` to `data/processed/`.
-- [x] Add the UHC wide extract and country metadata Prep inputs.
-- [ ] Add `Beyond_Wealth_FY2025_Income_Group_Lookup.csv` so the `.tfl` can be re-run to completion.
-- [ ] Optionally add the intermediate Prep outputs (`Beyond_Wealth_Clean_2000_2024.csv`, `Beyond_Wealth_Clean_UHC_2000_2024.csv`) and the original UHC WDI extract.
-- [ ] Reconnect file paths in the Prep flow and the Tableau workbook; consider packaging a `.tflx` / `.twbx`.
-- [ ] If you re-run Prep, remap Output 2 from `...2000_2004.csv` to `...2000_2024.csv` (the delivered file already uses 2024).
-- [ ] Add the Tableau Public URL above after the dashboard is published and both dashboards load.
-- [ ] If the exact Tableau Prep Builder and SAS Viya versions are known, add them. They are not stored in the `.tfl` or the PDF.
-- [ ] Add SAS project or scripts if they exist.
-- [ ] Optionally add the final paper PDF and defense slides.
