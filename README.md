@@ -124,12 +124,12 @@ From `data/raw/Beyond_Wealth_UHC_Wide_2000_2023_For_Tableau_Prep.csv` (266 entit
 
 ## Software and versions
 
-| Tool | Version (only where a file records it) |
+| Tool | What the files record |
 | --- | --- |
-| Tableau Desktop / workbook | **2026.2.1** (`source-build='2026.2.1 (20262.26.0708.1337)'`), saved on **Windows** (`source-platform='win'`). Workbook XML `original-version` / `version` = `18.1`. |
-| Tableau Prep Builder | **TODO — not recorded in the `.tfl`.** The flow document version is `majorVersion` 1 / `minorVersion` 3. It is an unpackaged `.tfl` (not `.tflx`). Add the exact Prep Builder version used to create or last save the flow. |
-| SAS Viya | **TODO — product version not recorded.** The EDA PDF was produced by **SAS Print Application 17.5.19** (`SAS Institute Inc.`), title “Beyond Wealth”, created **2026-12-02 09:43:41 UTC** (17:43, 2 December 2026, Asia/Singapore). |
-| Tableau Public | **TODO — no published URL is stored in the `.twb`.** |
+| Tableau Desktop | **2026.2.1** (`source-build='2026.2.1 (20262.26.0708.1337)'`), saved on **Windows** (`source-platform='win'`). Workbook XML `original-version` / `version` = `18.1`. Open `tableau/Beyond_Wealth_Final_Dashboard.twb` in Tableau Desktop 2026.2 or later. |
+| Tableau Prep Builder | The `.tfl` does not store the Prep Builder release that saved it. It is an unpackaged flow (not a `.tflx`), document `majorVersion` 1 / `minorVersion` 3. The newest node feature in the file is SuperPivot from Tableau Prep **2018.3.3**, so open it in Prep Builder 2018.3.3 or later. |
+| SAS Viya | The PDF does not record a SAS Viya product version. It was produced by **SAS Print Application 17.5.19** (SAS Institute Inc.), title “Beyond Wealth”, created **2026-12-02 09:43:41 UTC**. Four landscape letter pages. |
+| Tableau Public | No published URL is stored in the workbook. The link is not available yet; it will be added after the dashboard is published. |
 
 ## What's in the Tableau and SAS files
 
@@ -144,15 +144,15 @@ Inputs currently hard-coded to `C:\JustinFiles\Beyond_Wealth_Project1\`:
 | `Metadata_Country_API_SH_UHC_SCI_DS2_en_csv_v2_76311.csv` | Yes — `data/lookup/` |
 | `Beyond_Wealth_FY2025_Income_Group_Lookup.csv` | **No** (see `data/lookup/OGHIST_2026_10_08.xlsx`) |
 
-Main steps, using the node names in the flow:
+Main steps, using the node names saved in the flow:
 
-1. **BW - Input** → **C1 - Source Clean** → **P1 - Years to Rows** → **C2 - Parse Year and Value** → **P2 - Indicators to Columns** → **C3 - Country Clean** → **C4 - Final Dashboard Fields**
-2. Validation branches from C4: **V1 - Country Row Count**, **V2 - Country Year Uniqueness**, **V3 - Total Row Count**, **V4 - Completeness Check**
-3. Baseline output from C4: **01 - Beyond Wealth Clean** → `Beyond_Wealth_Clean_2000_2024.csv` (not in this repo)
-4. UHC path: UHC wide input → **Pivot 2** → **Clean 1** → **J1 - Merge UHC by Country-Year** (with the main table) → **C5 - Final UHC Dataset Clean** → `Beyond_Wealth_Clean_UHC_2000_2024.csv` (not in this repo)
-5. **J2 - Merge Region by Country** (country metadata) → **C7 - Final Region Dataset Clean** → **33 - Merge FY2025 Income Group** → **C9 - Final Dataset Clean** → **Output 2**
+1. **BW - Input** (`Beyond-Wealth-Data.csv`) → **C1 - Source Clean** → **P1 - Years to Rows** → **C2 - Parse Year and Value** → **P2 - Indicators to Columns** → **C3 - Country Clean** → **C4 - Final Dashboard Fields**
+2. From C4: validation nodes **V1 - Country Row Count**, **V2 - Country Year Uniqueness**, **V3 - Total Row Count**, and **V4 - Completeness Check**, plus **01 - Beyond Wealth Clean** → `Beyond_Wealth_Clean_2000_2024.csv` (not in this repo)
+3. UHC wide input → **Pivot 2** → **Clean 1** → **J1 - Merge UHC by Country-Year** (with C4) → **C5 -Final UHC Dataset Clean** → output node **Output** → `Beyond_Wealth_Clean_UHC_2000_2024.csv` (not in this repo). C5 also continues to the region join.
+4. Country metadata → **C6 - Region Metadata Clean** → **J2 - Merge Region by Country** → **C7 - Final Region Dataset Clean**
+5. **Beyond_Wealth_FY2025_Income_Group_Lookup** (that CSV is not in this repo) → **C8 - FY2025 Income Group Cleam** (spelled that way in the flow) → **33 - Merge FY2025 Income Group** (with C7) → ** C9 - Final Dataset Clean** (the node name has a leading space) → **Output 2**
 
-**Output 2 filename in the flow is `Beyond_Wealth_Final_Master_2000_2004.csv` (2004).** The file in `data/processed/` and the workbook connection are `Beyond_Wealth_Final_Master_2000_2024.csv` (2024). No `...2000_2004.csv` was in the Drive folder. If you re-run the flow, remap Output 2 to the `2024` name so a second file is not created.
+**Output 2 is stored as `Beyond_Wealth_Final_Master_2000_2004.csv` (2004).** The file in `data/processed/` and the workbook connection are `Beyond_Wealth_Final_Master_2000_2024.csv` (2024). There is no `...2000_2004.csv` in this repo. If you re-run the flow, point Output 2 at the `2024` name so it does not write a second file.
 
 ### Tableau workbook (`Beyond_Wealth_Final_Dashboard.twb`)
 
@@ -168,8 +168,8 @@ Dashboards and worksheets in the file:
   - `GDP vs Life Expectancy`
   - `Healthcare Spending vs. Life Expectancy (2023)`
   - `06 - Spending vs Under-5 Mortality`
-  - `07 - UHC vs Life Expectancy\`
-  - `08 - UHC vs Under-5 Mortality` (also present as a worksheet)
+  - `07 - UHC vs Life Expectancy` followed by a backslash (that is the saved worksheet name)
+  - `08 - UHC vs Under-5 Mortality` (a worksheet only; it is not placed on Dashboard 2)
 
 ### SAS Viya EDA PDF
 
@@ -197,19 +197,15 @@ Project notes: GDP and healthcare-spending scatterplots use logarithmic **X-axis
 
 ### Tableau Public
 
-**TODO:** Add the working published-dashboard URL here after verifying that both dashboards load.
-
-```text
-https://public.tableau.com/app/profile/....   # replace this placeholder
-```
+The Tableau Public dashboard link is not available yet. It will be added here after the workbook is published and both dashboards have been checked.
 
 ## How to reproduce
 
-You need Tableau Desktop or Tableau Public to open the dashboards. Tableau Prep Builder is needed only if you want to re-run the cleaning flow. A SAS Viya environment is needed only if you want to re-run the EDA (the exported PDF is already in `sas-viya/`).
+Open the dashboards in **Tableau Desktop 2026.2** or later (the workbook was saved in 2026.2.1 on Windows). Tableau Prep Builder 2018.3.3 or later is needed only to re-run the cleaning flow. The SAS Viya EDA is already exported; re-running it needs a SAS Viya environment and scripts that are not in this repo.
 
 ### A. Open the Tableau dashboards (prepared data is included)
 
-1. Open `tableau/Beyond_Wealth_Final_Dashboard.twb` in Tableau Desktop or Tableau Public.
+1. Open `tableau/Beyond_Wealth_Final_Dashboard.twb` in Tableau Desktop 2026.2 or later.
 2. When prompted that the data source is missing, choose **Connect → Text File** and select `data/processed/Beyond_Wealth_Final_Master_2000_2024.csv`.
 3. Confirm that `Year` is numeric, resource and outcome measures are numeric, and `Country Name` has a geographic role for the map. Some WDI names may need manual geographic matching.
 4. Use **2023** for cross-sectional charts and **2000–2024** for historical trends.
@@ -224,13 +220,13 @@ To share a workbook that opens without a separate CSV, package it as a `.twbx` o
 
 ### C. Re-run (or inspect) the Tableau Prep flow
 
-The saved flow cannot be run to completion until `Beyond_Wealth_FY2025_Income_Group_Lookup.csv` is added and all paths are remapped.
+The saved flow cannot be run to completion until `Beyond_Wealth_FY2025_Income_Group_Lookup.csv` is added. That file is not needed to open the dashboards. It is required only to re-run this Prep flow. All four inputs are hard-coded to `C:\JustinFiles\Beyond_Wealth_Project1\` and must be reconnected on another machine.
 
-1. Open `tableau-prep/Beyond_Wealth_Final_UHC.tfl` in Tableau Prep Builder.
-2. Reconnect the three inputs that are already in this repo (`data/raw/` and `data/lookup/`). The saved paths point at `C:\JustinFiles\Beyond_Wealth_Project1\` and will not resolve on another machine.
-3. Add and connect `Beyond_Wealth_FY2025_Income_Group_Lookup.csv` when you have it. Do not substitute `OGHIST_2026_10_08.xlsx` unless you have rebuilt the lookup CSV from it.
-4. Remap **Output 2** to `data/processed/Beyond_Wealth_Final_Master_2000_2024.csv` (not the `2000_2004` name stored in the flow).
-5. Run the flow. Optional checks are nodes V1–V4.
+1. Open `tableau-prep/Beyond_Wealth_Final_UHC.tfl` in Tableau Prep Builder 2018.3.3 or later.
+2. Reconnect the three inputs that are already in this repo: `data/raw/Beyond-Wealth-Data.csv`, `data/raw/Beyond_Wealth_UHC_Wide_2000_2023_For_Tableau_Prep.csv`, and `data/lookup/Metadata_Country_API_SH_UHC_SCI_DS2_en_csv_v2_76311.csv`.
+3. Connect `Beyond_Wealth_FY2025_Income_Group_Lookup.csv` to the input node of that name (it feeds **C8 - FY2025 Income Group Cleam**). Do not substitute `data/lookup/OGHIST_2026_10_08.xlsx` unless you have rebuilt that lookup CSV from it.
+4. Point **Output 2** at `data/processed/Beyond_Wealth_Final_Master_2000_2024.csv`. The flow currently writes `Beyond_Wealth_Final_Master_2000_2004.csv`.
+5. Run the flow. Nodes V1–V4 are checks and do not write the master file.
 
 Project notes for the intended cleaning logic (use these if you have to rebuild a connection by hand):
 
@@ -242,7 +238,7 @@ Project notes for the intended cleaning logic (use these if you have to rebuild 
 
 ### D. Review the SAS Viya EDA
 
-Open `sas-viya/Beyond-Wealth-on-Dec-2-2026-1-1.pdf`. Re-running the analysis in SAS Viya requires the master dataset (now in this repo) and any SAS project or scripts, which were **not** in the source Drive folder (**TODO**).
+Open `sas-viya/Beyond-Wealth-on-Dec-2-2026-1-1.pdf`. The file is a four-page landscape export (histograms, box plots, scatterplots, and a correlation matrix), not a SAS program. Re-running the analysis needs the master CSV and the SAS Viya project or scripts, which are not in this repo.
 
 ## What's missing
 
@@ -252,14 +248,14 @@ Open `sas-viya/Beyond-Wealth-on-Dec-2-2026-1-1.pdf`. Re-running the analysis in 
 | `Beyond_Wealth_UHC_Wide_2000_2023_For_Tableau_Prep.csv` | **Present** in `data/raw/` |
 | `Metadata_Country_API_SH_UHC_SCI_DS2_en_csv_v2_76311.csv` | **Present** in `data/lookup/` |
 | `OGHIST_2026_10_08.xlsx` | **Present** in `data/lookup/` (not a direct Prep input) |
-| `Beyond_Wealth_FY2025_Income_Group_Lookup.csv` | **Still missing** — required to re-run the saved Prep flow |
+| `Beyond_Wealth_FY2025_Income_Group_Lookup.csv` | **Still missing.** Not needed to open the dashboards. Required to re-run the saved Prep flow (input node **Beyond_Wealth_FY2025_Income_Group_Lookup**). |
 | `Beyond_Wealth_Clean_2000_2024.csv` | Intermediate Prep output, still missing |
 | `Beyond_Wealth_Clean_UHC_2000_2024.csv` | Intermediate Prep output, still missing |
 | `API_SH_UHC_SCI_DS2_en_csv_v2_76311.csv` | Original UHC WDI extract, if retained, still missing |
 | `Beyond_Wealth_Initial_Cleaning.tfl` | Earlier Prep flow, optional, still missing |
 | Packaged Tableau workbook (`.twbx`) | Still missing — the `.twb` works after reconnecting the master CSV |
 | SAS Viya project, scripts, or analysis definition | Still missing (only the PDF export is present) |
-| Tableau Public URL | Still missing |
+| Tableau Public URL | Not available yet; it will be added after the dashboard is published |
 | Final report PDF / presentation slides | Optional in this repo; the LMS also asks for the report PDF separately |
 
 No file in the source folder or this repository is larger than 50 MB, so Git LFS is not required for the current contents.
@@ -271,10 +267,6 @@ No file in the source folder or this repository is larger than 50 MB, so Git LFS
 - **Nigel Anunciacion** — audience profiles, recommendations, presentation and review
 
 University of Santo Tomas, College of Information and Computing Sciences.
-
-## AI-use disclosure
-
-**TODO — complete before LMS submission.** The course brief requires disclosure of any AI use in the report. If the paper already has the group's approved wording, you can paste the same text here, or drop this section if the course wants the disclosure only in the paper.
 
 ## Sources and attribution
 
@@ -293,8 +285,7 @@ World Bank and WHO retain attribution for the original indicator series. See the
 - [ ] Optionally add the intermediate Prep outputs (`Beyond_Wealth_Clean_2000_2024.csv`, `Beyond_Wealth_Clean_UHC_2000_2024.csv`) and the original UHC WDI extract.
 - [ ] Reconnect file paths in the Prep flow and the Tableau workbook; consider packaging a `.tflx` / `.twbx`.
 - [ ] If you re-run Prep, remap Output 2 from `...2000_2004.csv` to `...2000_2024.csv` (the delivered file already uses 2024).
-- [ ] Paste the Tableau Public URL in the section above after checking that both dashboards load.
-- [ ] Record Tableau Prep Builder and SAS Viya version numbers.
-- [ ] Add SAS project/scripts if they exist.
-- [ ] Write the AI-use disclosure (here and/or in the report, as required).
+- [ ] Add the Tableau Public URL above after the dashboard is published and both dashboards load.
+- [ ] If the exact Tableau Prep Builder and SAS Viya versions are known, add them. They are not stored in the `.tfl` or the PDF.
+- [ ] Add SAS project or scripts if they exist.
 - [ ] Optionally add the final paper PDF and defense slides.
